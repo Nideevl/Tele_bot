@@ -718,5 +718,36 @@
   "topic": "Networking",
   "question": "How does OAuth2 (Open Authorization 2.0) work and how does it differ from OIDC (OpenID Connect)?",
   "answer": "1. The 4 Roles (Example: Using Notion with Google):\n   - Resource Owner: You (the user).\n   - Client: Notion (the app you are trying to use).\n   - Authorization Server: Google's login and consent server (`accounts.google.com`).\n   - Resource Server: Google's actual APIs (e.g., Google Calendar, Google Drive).\n\n2. Authorization Code Flow:\n   - Step 1: Notion redirects you to Google's Authorization Server (`client_id`, `redirect_uri`, `scope`, `state`).\n   - Step 2: You log in and click \"Allow\" to grant consent.\n   - Step 3: Google redirects back to Notion with a short-lived authorization code.\n   - Step 4: Notion's backend exchanges that code (plus client secret, or PKCE for public SPAs/mobile apps) for an Access Token.\n   - Step 5: Notion calls Google's Resource Server using the Access Token without ever seeing your password.\n\n3. OAuth2 vs OIDC:\n   - OIDC (Authentication — \"Who are you?\"): Built on top of OAuth2. When you click \"Sign in with Google\", Google sends Notion an ID Token (a signed JWT with your name, email, and profile picture). Notion trusts Google's signature and logs you in.\n   - OAuth2 (Authorization — \"What can this app touch?\"): When Notion asks \"Notion wants to read your Google Calendar\" and you click Allow, Google hands Notion an Access Token so it can fetch your calendar events."
-}
+  },
+  {
+  "id": 125,
+  "topic": "Java",
+  "question": "List vs Set vs Map in Java: when do you use which?",
+  "answer": "1. List (Ordered, Allows Duplicates):\n   - Access elements by index. Main implementations: `ArrayList` (default choice), `LinkedList`.\n   - Use when: Insertion order matters and duplicate entries are allowed (e.g., list of order items).\n\n2. Set (Unique Elements Only):\n   - `HashSet`: No order, fastest O(1) lookup. `LinkedHashSet`: Preserves insertion order. `TreeSet`: Sorted order O(log n).\n   - Use when: You need uniqueness or fast membership checks (e.g., unique user emails).\n\n3. Map (Key -> Value, Unique Keys):\n   - Not part of the `Collection` interface. Main implementations: `HashMap`, `LinkedHashMap`, `TreeMap`.\n   - Use when: You need fast lookups by a specific key (e.g., `userId -> User`)."
+  },
+  {
+  "id": 126,
+  "topic": "Java",
+  "question": "What is the difference between HashMap, Hashtable, LinkedHashMap, TreeMap, and PriorityQueue?",
+  "answer": "1. HashMap:\n   - Not thread-safe. Allows one `null` key and multiple `null` values. O(1) average get/put. No ordering.\n\n2. Hashtable:\n   - Legacy class; every method is `synchronized` (slow under concurrency). Does NOT allow `null` keys or values.\n   - Prefer `ConcurrentHashMap` for better concurrent performance (fine-grained locking).\n\n3. LinkedHashMap:\n   - `HashMap` backed by a doubly linked list, preserving insertion order (or access order when configured, which is used to build an LRU cache).\n\n4. TreeMap:\n   - Backed by a Red-Black tree; keeps keys sorted.\n   - O(log n) operations. Does not allow `null` keys with natural ordering.\n\n5. PriorityQueue:\n   - Binary min-heap by default: `poll()` always returns the smallest element in O(log n), though iterating over it is not fully sorted."
+  },
+  {
+  "id": 127,
+  "topic": "Java",
+  "question": "How do you create an immutable class in Java?",
+  "answer": "1. What It Means:\n   - An immutable class is a class whose instances (objects) cannot have their state modified after creation.\n\n2. The 5 Rules:\n   - Declare the class `final` so it cannot be subclassed and overridden.\n   - Make all fields `private final`.\n   - Initialize all fields through the constructor only; provide no setter methods.\n   - For mutable fields (`List`, `Date`, arrays), make defensive copies in both the constructor AND getters.\n   - Do not expose any methods that mutate internal state.\n\n3. Example:\n   ```java\n   public final class Order {\n       private final int id;\n       private final List<String> items;\n\n       public Order(int id, List<String> items) {\n           this.id = id;\n           this.items = new ArrayList<>(items);              // defensive copy\n       }\n       public int getId() { return id; }\n       public List<String> getItems() {\n           return Collections.unmodifiableList(items);       // prevent external mutation\n       }\n   }\n   ```"
+  },
+  {
+  "id": 128,
+  "topic": "Java",
+  "question": "Is Java pass-by-value or pass-by-reference?",
+  "answer": "1. Answer:\n   - Java is ALWAYS pass-by-value.\n\n2. Primitives:\n   - A copy of the actual value is passed; changing it inside the method does not affect the caller.\n\n3. Objects:\n   - A copy of the REFERENCE (the memory address) is passed.\n   - Both the caller and the method hold separate reference variables pointing to the same object on the heap.\n   - Mutating the object through the reference (e.g., `list.add(1)`) IS visible to the caller.\n   - Reassigning the parameter (`param = new Object()`) only changes the local copy; the caller's reference remains unaffected.\n\n4. Example:\n   void change(StringBuilder sb) {\n       sb.append(\"X\");            // visible to caller (same object)\n       sb = new StringBuilder();  // NOT visible to caller (local reference reassigned)\n   }"
+  },
+  {
+  "id": 129,
+  "topic": "Java",
+  "question": "What are Autoboxing and the Integer Cache (-128 to 127, == trap)?",
+  "answer": "1. Autoboxing / Unboxing:\n   - Autoboxing: Compiler automatically converts a primitive to its wrapper (`int` -> `Integer`), internally calling `Integer.valueOf()`.\n     Example: `Integer num = 10;` or `list.add(10);` (where `list` is `List<Integer>`).\n   - Unboxing: Wrapper back to primitive (internally calling `intValue()`). Unboxing a `null` wrapper throws a `NullPointerException`.\n     Example: `int x = num;` (if `num == null`, throws `NullPointerException`).\n\n2. Integer Cache:\n   - `Integer.valueOf()` caches and reuses shared `Integer` objects for values from `-128` to `127`.\n   - Outside that range, it allocates a new object on the heap each time.\n\n3. The `==` Trap:\n   Integer a = 127, b = 127;\n   System.out.println(a == b);       // true  (same cached object)\n   Integer c = 128, d = 128;\n   System.out.println(c == d);       // false (two different objects)\n   System.out.println(c.equals(d));  // true\n\n   - Rule: Always compare wrapper objects using `.equals()`, never `==`."
+  },
+  
 ]
