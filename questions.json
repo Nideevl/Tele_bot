@@ -748,6 +748,5 @@
   "topic": "Java",
   "question": "What are Autoboxing and the Integer Cache (-128 to 127, == trap)?",
   "answer": "1. Autoboxing / Unboxing:\n   - Autoboxing: Compiler automatically converts a primitive to its wrapper (`int` -> `Integer`), internally calling `Integer.valueOf()`.\n     Example: `Integer num = 10;` or `list.add(10);` (where `list` is `List<Integer>`).\n   - Unboxing: Wrapper back to primitive (internally calling `intValue()`). Unboxing a `null` wrapper throws a `NullPointerException`.\n     Example: `int x = num;` (if `num == null`, throws `NullPointerException`).\n\n2. Integer Cache:\n   - `Integer.valueOf()` caches and reuses shared `Integer` objects for values from `-128` to `127`.\n   - Outside that range, it allocates a new object on the heap each time.\n\n3. The `==` Trap:\n   Integer a = 127, b = 127;\n   System.out.println(a == b);       // true  (same cached object)\n   Integer c = 128, d = 128;\n   System.out.println(c == d);       // false (two different objects)\n   System.out.println(c.equals(d));  // true\n\n   - Rule: Always compare wrapper objects using `.equals()`, never `==`."
-  },
-  
+  }
 ]
