@@ -748,5 +748,23 @@
   "topic": "Java",
   "question": "What are Autoboxing and the Integer Cache (-128 to 127, == trap)?",
   "answer": "1. Autoboxing / Unboxing:\n   - Autoboxing: Compiler automatically converts a primitive to its wrapper (`int` -> `Integer`), internally calling `Integer.valueOf()`.\n     Example: `Integer num = 10;` or `list.add(10);` (where `list` is `List<Integer>`).\n   - Unboxing: Wrapper back to primitive (internally calling `intValue()`). Unboxing a `null` wrapper throws a `NullPointerException`.\n     Example: `int x = num;` (if `num == null`, throws `NullPointerException`).\n\n2. Integer Cache:\n   - `Integer.valueOf()` caches and reuses shared `Integer` objects for values from `-128` to `127`.\n   - Outside that range, it allocates a new object on the heap each time.\n\n3. The `==` Trap:\n   Integer a = 127, b = 127;\n   System.out.println(a == b);       // true  (same cached object)\n   Integer c = 128, d = 128;\n   System.out.println(c == d);       // false (two different objects)\n   System.out.println(c.equals(d));  // true\n\n   - Rule: Always compare wrapper objects using `.equals()`, never `==`."
-  }
+  },
+  {
+  "id": 130,
+  "topic": "Java",
+  "question": "What is Reflection and where is it used (Spring, Hibernate)?",
+  "answer": "1. What It Is:\n   - The `java.lang.reflect` API allows a program to inspect and manipulate classes, methods, fields, and constructors at runtime—including private members (via `setAccessible(true)`).\n\n2. Where It Is Used:\n   - Spring: Scans classes for annotations (`@Component`, `@Autowired`), instantiates beans, and injects dependencies.\n   - Hibernate/JPA: Instantiates entity classes and reads/writes fields when mapping database rows.\n   - Jackson (JSON serialization/deserialization) and JUnit/Mockito (discovering and running tests)."
+  },
+  {
+  "id": 131,
+  "topic": "Java",
+  "question": "What are Functional Interfaces, Java Streams, and Optional?",
+  "answer": "1. Functional Interfaces & Lambdas:\n   - An interface with a single abstract method (marked `@FunctionalInterface`), implemented concisely using lambda expressions (`x -> x * 2`).\n   - Core built-in interfaces (`java.util.function`): `Predicate<T>` (`T -> boolean`), `Function<T,R>` (`T -> R`), `Consumer<T>` (`T -> void`), `Supplier<T>` (`() -> T`).\n\n2. Streams API:\n   - Declarative pipeline to process data without mutating the underlying collection.\n   - Intermediate operations (lazy, return a `Stream`): `filter()`, `map()`, `flatMap()`, `sorted()`, `distinct()`.\n   - Terminal operations (trigger execution, produce a result): `collect()`, `forEach()`, `reduce()`, `count()`, `findFirst()`.\n\n3. Optional<T>:\n   - A wrapper representing a value that may or may not be present, used as a return type to make nullability explicit and prevent `NullPointerException`.\n   - Avoid calling `.get()` blindly; prefer `orElse()`, `orElseGet()` (lazy evaluation), `orElseThrow()`, or `map()`."
+  },
+  {
+  "id": 132,
+  "topic": "Java",
+  "question": "What are Generics and Type Erasure in Java?",
+  "answer": "1. Generics:\n   - Allow classes and methods to operate on type parameters (`List<String>`), providing compile-time type safety and eliminating manual casting.\n\n2. Type Erasure:\n   - After compile-time type checking, the compiler removes generic type parameters—replacing them with their upper bound (`Object` if unbounded)—and inserts casts where needed.\n   - At runtime, `List<String>` and `List<Integer>` are the exact same class (`List`).\n   - Because type arguments erase to `Object`, primitives cannot be used with generics (`List<int>` is invalid; use `List<Integer>`).\n\n3. Wildcards (PECS — Producer Extends, Consumer Super):\n   - `? extends T`: Producer (safe to read from).\n   - `? super T`: Consumer (safe to write to)."
+ }
 ]
