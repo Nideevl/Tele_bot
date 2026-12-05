@@ -421,21 +421,25 @@ async def ask_now(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def send_random_drill_job(context: ContextTypes.DEFAULT_TYPE):
-    chat_id = DEFAULT_CHAT_ID
-
-    # Skip sending during quiet hours (e.g. startup at 3 AM)
-    if not in_quiet_hours(datetime.now(TZ)):
-        question_data = pick_question(chat_id)
-        if question_data:
-            async def _send(text, **kwargs):
-                return await context.bot.send_message(chat_id=chat_id, text=text, **kwargs)
-
-            try:
-                await send_question(_send, question_data)
-            except Exception as e:
-                print(f"Failed to send scheduled drill: {e}")
-
+    # Reschedule first so no failure below can kill the chain
     context.job_queue.run_once(send_random_drill_job, when=next_run_time())
+
+    try:
+        if in_quiet_hours(datetime.now(TZ)):
+            return
+
+        chat_id = DEFAULT_CHAT_ID
+        question_data = pick_question(chat_id)
+        if not question_data:
+            print("Scheduled drill skipped: no question available (empty pool or no topics selected)")
+            return
+
+        async def _send(text, **kwargs):
+            return await context.bot.send_message(chat_id=chat_id, text=text, **kwargs)
+
+        await send_question(_send, question_data)
+    except Exception as e:
+        print(f"Scheduled drill failed: {type(e).__name__}: {e}")
 
 
 # ---------------------------------------------------------------------------
